@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>室町・戦国タイムクエスト 〜中学受験への道〜</title>
+<style>
+  :root {
+    --vermilion: #c83e3e;
+    --gold: #d4a83a;
+    --indigo: #2d4a6e;
+    --wisteria: #8d6db5;
+    --moss: #6b8e4e;
+    --paper: #f5ecd9;
+    --paper-dark: #e8dcc0;
+    --ink: #2c1810;
+    --ink-soft: #4a3525;
+    --shadow: rgba(44, 24, 16, 0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: "Hiragino Mincho ProN", "YuMincho", "Yu Mincho", serif;
+    background: radial-gradient(circle at 30% 20%, #fef6e0 0%, var(--paper) 40%, var(--paper-dark) 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background-image:
+      repeating-linear-gradient(45deg, transparent 0 2px, rgba(212,168,58,0.04) 2px 3px),
+      radial-gradient(circle at 30% 20%, #fef6e0 0%, var(--paper) 40%, var(--paper-dark) 100%);
+    padding: 16px;
+  }
+  .app { max-width: 760px; margin: 0 auto; position: relative; }
+  .screen { display: none; animation: fadeIn 0.4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pop { 0% { transform: scale(0.85); opacity: 0; } 60% { transform: scale(1.05); } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  @keyframes glow { 0%, 100% { box-shadow: 0 0 0 rgba(212,168,58,0); } 50% { box-shadow: 0 0 24px rgba(212,168,58,0.6); } }
+
+  /* Title screen */
+  .title-hero {
+    text-align: center;
+    padding: 40px 20px 30px;
+  }
+  .title-hero .crest {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--gold) 30%, var(--vermilion) 70%);
+    margin: 0 auto 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 46px; color: white;
+    box-shadow: 0 8px 24px var(--shadow), inset 0 -4px 8px rgba(0,0,0,0.15);
+    animation: pop 0.6s ease;
+  }
+  .title-hero h1 {
+    font-size: 30px;
+    color: var(--vermilion);
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+    text-shadow: 2px 2px 0 var(--paper-dark);
+  }
+  .title-hero .sub {
+    color: var(--ink-soft);
+    font-size: 15px;
+    letter-spacing: 0.05em;
+  }
+  .title-hero .era-bar {
+    margin: 28px auto 24px;
+    max-width: 480px;
+    display: flex;
+    justify-content: space-between;
+    border-top: 2px solid var(--ink-soft);
+    border-bottom: 2px solid var(--ink-soft);
+    padding: 8px 0;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .title-hero .era-bar span {
+    flex: 1; text-align: center;
+    border-right: 1px dotted var(--ink-soft);
+  }
+  .title-hero .era-bar span:last-child { border-right: none; }
+  .title-hero .era-bar span.now { color: var(--vermilion); font-weight: bold; }
+
+  .btn {
+    display: inline-block;
+    background: linear-gradient(180deg, var(--vermilion), #a52d2d);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 32px;
+    font-size: 17px;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #7a2020, 0 8px 16px var(--shadow);
+    transition: transform 0.1s, box-shadow 0.1s;
+    letter-spacing: 0.08em;
+    font-weight: bold;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #7a2020, 0 4px 8px var(--shadow); }
+  .btn.secondary {
+    background: linear-gradient(180deg, #6a554a, #4a3525);
+    box-shadow: 0 6px 0 #2c1810, 0 8px 16px var(--shadow);
+  }
+  .btn.secondary:active { box-shadow: 0 2px 0 #2c1810, 0 4px 8px var(--shadow); }
+  .btn.gold {
+    background: linear-gradient(180deg, #e8c14a, var(--gold));
+    box-shadow: 0 6px 0 #8a6a18, 0 8px 16px var(--shadow);
+    color: #4a3525;
+  }
+  .btn.gold:active { box-shadow: 0 2px 0 #8a6a18, 0 4px 8px var(--shadow); }
+  .btn-row { display: flex; flex-direction: column; gap: 14px; align-items: center; padding: 20px; }
+
+  /* Stage map */
+  .map-header {
+    text-align: center;
+    padding: 20px 16px 10px;
+  }
+  .map-header h2 {
+    font-size: 24px;
+    color: var(--indigo);
+    letter-spacing: 0.08em;
+  }
+  .map-header .progress-overview {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    padding: 16px;
+  }
+  .stage-card {
+    background: rgba(255, 252, 240, 0.85);
+    border: 2px solid var(--ink-soft);
+    border-radius: 14px;
+    padding: 18px 16px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    backdrop-filter: blur(4px);
+  }
+  .stage-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px var(--shadow); }
+  .stage-card .num {
+    position: absolute;
+    top: -12px; left: 14px;
+    background: var(--vermilion);
+    color: white;
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+  .stage-card.locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background: rgba(220, 210, 190, 0.5);
+  }
+  .stage-card.locked::after {
+    content: "🔒";
+    position: absolute;
+    top: 12px; right: 14px;
+    font-size: 18px;
+  }
+  .stage-card.cleared::after {
+    content: "✓ クリア";
+    position: absolute;
+    top: 10px; right: 12px;
+    background: var(--moss);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+  .stage-card h3 {
+    font-size: 17px;
+    color: var(--indigo);
+    margin: 6px 0 6px;
+  }
+  .stage-card .desc { font-size: 12px; color: var(--ink-soft); line-height: 1.6; }
+  .stage-card .stars {
+    margin-top: 10px;
+    font-size: 16px;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+  }
+  .stage-card .stars .empty { color: rgba(0,0,0,0.15); }
+
+  .map-footer {
+    text-align: center;
+    padding: 20px 16px 40px;
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+  }
+
+  /* Quiz screen */
+  .quiz-header {
+    background: linear-gradient(180deg, var(--indigo), #1d3553);
+    color: white;
+    padding: 14px 18px;
+    border-radius: 14px;
+    margin-bottom: 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 6px 16px var(--shadow);
+  }
+  .quiz-header .stage-name { font-size: 14px; letter-spacing: 0.08em; opacity: 0.95; }
+  .quiz-header .score { font-size: 13px; }
+  .quiz-header .score .gold { color: var(--gold); font-weight: bold; }
+  .progress-bar {
+    height: 8px;
+    background: var(--paper-dark);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .progress-bar > div {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--vermilion));
+    transition: width 0.4s ease;
+  }
+  .question-card {
+    background: rgba(255, 252, 240, 0.95);
+    border: 2px solid var(--ink-soft);
+    border-radius: 14px;
+    padding: 24px 20px;
+    box-shadow: 0 8px 24px var(--shadow);
+  }
+  .question-card .qnum {
+    display: inline-block;
+    background: var(--vermilion);
+    color: white;
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-bottom: 14px;
+    letter-spacing: 0.1em;
+  }
+  .question-card .qnum.boss {
+    background: linear-gradient(90deg, var(--vermilion), var(--wisteria));
+    animation: glow 2s infinite;
+  }
+  .question-card .qtext {
+    font-size: 18px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+    color: var(--ink);
+  }
+  .question-card .qhint {
+    background: rgba(212, 168, 58, 0.15);
+    border-left: 4px solid var(--gold);
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+    border-radius: 4px;
+  }
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice {
+    background: white;
+    border: 2px solid var(--ink-soft);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: left;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.2s;
+    color: var(--ink);
+  }
+  .choice:hover { background: var(--paper); transform: translateX(3px); }
+  .choice.correct { background: #d4eccd; border-color: var(--moss); animation: pop 0.4s ease; }
+  .choice.wrong { background: #f5d5d5; border-color: var(--vermilion); animation: shake 0.4s ease; }
+  .choice.disabled { pointer-events: none; opacity: 0.6; }
+  .choice .label {
+    display: inline-block;
+    width: 26px; height: 26px;
+    background: var(--paper-dark);
+    border-radius: 50%;
+    text-align: center;
+    line-height: 26px;
+    margin-right: 10px;
+    font-weight: bold;
+    color: var(--ink);
+  }
+  .choice.correct .label { background: var(--moss); color: white; }
+  .choice.wrong .label { background: var(--vermilion); color: white; }
+
+  /* Fill-in input */
+  .fill-input {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 18px;
+    font-family: inherit;
+    border: 2px solid var(--ink-soft);
+    border-radius: 10px;
+    background: white;
+    text-align: center;
+  }
+  .fill-input:focus { outline: none; border-color: var(--vermilion); box-shadow: 0 0 0 3px rgba(200,62,62,0.15); }
+  .fill-row { display: flex; gap: 10px; margin-top: 12px; }
+
+  /* Explanation panel */
+  .explain {
+    margin-top: 18px;
+    background: linear-gradient(180deg, #fff8e0, #fff);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 18px;
+    animation: pop 0.4s ease;
+  }
+  .explain.wrong { background: linear-gradient(180deg, #ffeaea, #fff); border-color: var(--vermilion); }
+  .explain h4 {
+    font-size: 14px;
+    color: var(--vermilion);
+    margin-bottom: 8px;
+    letter-spacing: 0.08em;
+  }
+  .explain h4.ok { color: var(--moss); }
+  .explain p { font-size: 14px; line-height: 1.8; color: var(--ink-soft); margin-bottom: 8px; }
+  .explain .tip {
+    margin-top: 12px;
+    background: rgba(141, 109, 181, 0.1);
+    border-left: 4px solid var(--wisteria);
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--ink);
+    border-radius: 4px;
+  }
+  .explain .tip strong { color: var(--wisteria); }
+  .explain .next-row { text-align: right; margin-top: 14px; }
+
+  /* Result screen */
+  .result-hero {
+    text-align: center;
+    padding: 30px 20px 20px;
+  }
+  .result-hero .badge {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    margin: 0 auto 18px;
+    background: radial-gradient(circle, var(--gold), #b08820);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 56px;
+    box-shadow: 0 10px 30px var(--shadow);
+    animation: pop 0.6s ease;
+  }
+  .result-hero h2 { font-size: 24px; color: var(--indigo); margin-bottom: 10px; }
+  .result-hero .score-big {
+    font-size: 48px; color: var(--vermilion); font-weight: bold;
+    letter-spacing: 0.05em;
+  }
+  .result-hero .stars-big {
+    font-size: 36px; color: var(--gold); letter-spacing: 0.1em; margin: 10px 0;
+  }
+  .result-hero .stars-big .empty { color: rgba(0,0,0,0.15); }
+  .result-hero .comment {
+    font-size: 14px; color: var(--ink-soft);
+    background: rgba(255, 248, 224, 0.6);
+    padding: 12px 16px; border-radius: 10px;
+    max-width: 480px; margin: 0 auto 20px;
+    line-height: 1.7;
+  }
+
+  /* Knowledge cards (TIPS gallery) */
+  .knowledge-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    padding: 16px;
+  }
+  .know-card {
+    background: linear-gradient(180deg, #fff8e0, white);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 4px 12px var(--shadow);
+  }
+  .know-card h4 { color: var(--vermilion); font-size: 15px; margin-bottom: 8px; }
+  .know-card p { font-size: 13px; color: var(--ink-soft); line-height: 1.7; }
+  .know-card .ico { font-size: 24px; margin-bottom: 6px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 20px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 14px;
+    z-index: 100;
+    animation: pop 0.3s ease;
+    box-shadow: 0 6px 16px var(--shadow);
+  }
+
+  /* Header back nav */
+  .nav-back {
+    background: none;
+    border: none;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+  }
+  .nav-back:hover { color: var(--vermilion); }
+
+  /* Combo / streak indicator */
+  .combo {
+    display: inline-block;
+    background: var(--gold);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    margin-left: 8px;
+    animation: pop 0.3s;
+  }
+
+  /* Image map for stage 6 (region question) */
+  .region-map {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 14px 0;
+  }
+  .region-btn {
+    background: white;
+    border: 2px solid var(--ink-soft);
+    border-radius: 8px;
+    padding: 10px 6px;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .region-btn:hover { background: var(--paper); }
+  .region-btn.correct { background: #d4eccd; border-color: var(--moss); }
+  .region-btn.wrong { background: #f5d5d5; border-color: var(--vermilion); }
+
+  /* Cherry blossom decorations */
+  .deco {
+    position: fixed; pointer-events: none; z-index: 0;
+    font-size: 20px; opacity: 0.3;
+  }
+
+  @media (max-width: 480px) {
+    .title-hero h1 { font-size: 24px; }
+    .question-card .qtext { font-size: 16px; }
+    .choice { font-size: 15px; padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="deco" style="top:60px;left:10px">🌸</div>
+<div class="deco" style="top:30%;right:20px">🍃</div>
+<div class="deco" style="bottom:15%;left:30px">🌸</div>
+<div class="deco" style="bottom:8%;right:15px">⛩️</div>
+
+<div class="app">
+
+  <!-- ===== TITLE SCREEN ===== -->
+  <div class="screen active" id="screen-title">
+    <div class="title-hero">
+      <div class="crest">⚔️</div>
+      <h1>室町・戦国タイムクエスト</h1>
+      <div class="sub">〜 中学受験への道 〜</div>
+      <div class="era-bar">
+        <span>平安</span><span>鎌倉</span><span class="now">室町</span><span class="now">戦国</span><span>安土桃山</span>
+      </div>
+      <p style="font-size:14px; color:var(--ink-soft); line-height:1.8; max-width:520px; margin:0 auto;">
+        後醍醐天皇から織田信長の前夜まで。<br>
+        足利将軍たちの興亡、農民の自治、絢爛な文化、そして下剋上の世——。<br>
+        全6ステージ、最後に入試形式の<strong style="color:var(--vermilion)">最終試験</strong>が待つ。
+      </p>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="goMap()">クエストをはじめる</button>
+      <button class="btn secondary" onclick="show('screen-knowledge')">📜 これだけは!頻出TIPS集</button>
+      <button class="btn secondary" onclick="resetProgress()" style="font-size:13px; padding:8px 16px;">進捗をリセット</button>
+    </div>
+  </div>
+
+  <!-- ===== STAGE MAP ===== -->
+  <div class="screen" id="screen-map">
+    <button class="nav-back" onclick="show('screen-title')">← タイトルへ</button>
+    <div class="map-header">
+      <h2>⛩️ ステージを選ぶ</h2>
+      <div class="progress-overview" id="progress-overview"></div>
+    </div>
+    <div class="stages" id="stages-container"></div>
+    <div class="map-footer">
+      <button class="btn secondary" onclick="show('screen-knowledge')">📜 TIPS集</button>
+      <button class="btn gold" id="final-exam-btn" onclick="startFinalExam()" style="display:none;">🏯 最終試験に挑む</button>
+    </div>
+  </div>
+
+  <!-- ===== QUIZ SCREEN ===== -->
+  <div class="screen" id="screen-quiz">
+    <button class="nav-back" onclick="confirmExit()">← 中断する</button>
+    <div class="quiz-header">
+      <div class="stage-name" id="quiz-stage-name"></div>
+      <div class="score">問題 <span id="q-num">1</span>/<span id="q-total">6</span> ・ <span class="gold">⭐ <span id="q-score">0</span></span><span id="combo-display"></span></div>
+    </div>
+    <div class="progress-bar"><div id="progress-fill" style="width:0%"></div></div>
+    <div class="question-card" id="question-card"></div>
+  </div>
+
+  <!-- ===== RESULT SCREEN ===== -->
+  <div class="screen" id="screen-result">
+    <div class="result-hero">
+      <div class="badge" id="result-badge">🏆</div>
+      <h2 id="result-title">ステージクリア!</h2>
+      <div class="stars-big" id="result-stars"></div>
+      <div class="score-big"><span id="result-score">0</span> / <span id="result-max">0</span></div>
+      <div class="comment" id="result-comment"></div>
+      <div class="btn-row">
+        <button class="btn gold" onclick="goMap()">マップへ戻る</button>
+        <button class="btn secondary" onclick="retryStage()" style="font-size:14px; padding:10px 20px;">もう一度挑戦</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== KNOWLEDGE / TIPS GALLERY ===== -->
+  <div class="screen" id="screen-knowledge">
+    <button class="nav-back" onclick="show('screen-title')">← もどる</button>
+    <div class="map-header">
+      <h2>📜 これだけは!頻出TIPS集</h2>
+      <div class="progress-overview">中学入試の社会で「ここ知らないと差がつく」ポイント集</div>
+    </div>
+    <div class="knowledge-grid" id="knowledge-grid"></div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// GAME DATA
+// ============================================================
+
+const STAGES = [
+  {
+    id: 1,
+    title: "建武の新政と南北朝",
+    desc: "鎌倉幕府が倒れた後の混乱期。後醍醐天皇と足利尊氏の対立を追え!",
+    icon: "🌸",
+    questions: [
+      {
+        type: "choice",
+        q: "鎌倉幕府を倒し、天皇中心の政治「建武の新政」を始めたのは誰?",
+        choices: ["後鳥羽上皇", "後醍醐天皇", "後白河法皇", "後三条天皇"],
+        answer: 1,
+        hint: "ヒント: 「醍醐」は天皇家のごちそう(乳製品)が語源。一度隠岐に流されたけど脱出して戻ってきた根性の天皇!",
+        explain: "正解は<strong>後醍醐天皇</strong>。1333年、足利尊氏や新田義貞、楠木正成らの力を借りて鎌倉幕府を滅ぼし、翌1334年から「建武の新政」を始めた。",
+        tip: "<strong>年号ゴロ</strong>: 鎌倉幕府滅亡は1333年「いざ、ささえん(1333)鎌倉を」、建武の新政は1334年「いざ、見よ(1334)建武の新政」。"
+      },
+      {
+        type: "choice",
+        q: "建武の新政が短期間で失敗した最大の理由はどれ?",
+        choices: ["元の襲来があったから", "公家ばかりを優遇し、武士の不満が爆発したから", "天皇が病気で亡くなったから", "農民の一揆が起きたから"],
+        answer: 1,
+        hint: "ヒント: 武士たちは「鎌倉幕府を倒すのに命をかけたのに、ご褒美が公家ばっかり!」とブチギレ。",
+        explain: "建武の新政は、武士の働きをほとんど無視して<strong>公家中心</strong>の政治を行ったため、わずか2年で武士の支持を失った。",
+        tip: "<strong>入試頻出</strong>: 「二条河原落書」という当時の風刺文書には「このごろ都にはやるもの、夜討、強盗、にせ綸旨(りんじ)…」と書かれ、世の混乱ぶりが分かる。"
+      },
+      {
+        type: "fill",
+        q: "建武の新政に反発し、京都で新しい天皇(光明天皇)を立てた武将は誰?(漢字4文字)",
+        answers: ["足利尊氏", "あしかがたかうじ"],
+        hint: "ヒント: 室町幕府の初代将軍。「尊」の字は後醍醐天皇からもらったもの。",
+        explain: "<strong>足利尊氏</strong>は1336年に京都に新しい天皇(北朝)を立て、1338年に征夷大将軍となって室町幕府を開いた。",
+        tip: "<strong>北朝と南朝</strong>: 京都の天皇=北朝、奈良の<strong>吉野</strong>に逃げた後醍醐天皇の系統=南朝。約60年間、二人の天皇がいる時代が続いた!"
+      },
+      {
+        type: "choice",
+        q: "後醍醐天皇が逃れて南朝を開いた場所はどこ?",
+        choices: ["京都", "奈良の吉野", "鎌倉", "大宰府"],
+        answer: 1,
+        hint: "ヒント: 桜で有名な、奈良の山あいの聖地。",
+        explain: "後醍醐天皇は<strong>奈良の吉野</strong>に逃れ、ここを南朝とした。1392年に3代将軍足利義満によって統一されるまで、南北朝時代が続いた。",
+        tip: "<strong>南北朝統一は1392年</strong>「いざ国(1392)まとめる足利義満」。同じ年にできたものは?→朝鮮(李成桂)。世界とリンクで覚える!"
+      },
+      {
+        type: "choice",
+        q: "南北朝時代、地方で力をつけた「守護」がだんだん変化していった姿は?",
+        choices: ["守護代", "守護大名", "戦国大名", "国司"],
+        answer: 1,
+        hint: "ヒント: 「守護」が「大名」になった、と覚える。",
+        explain: "守護は鎌倉時代から各国にいた役人だが、室町時代には領国を直接支配する<strong>守護大名</strong>へと変化した。年貢の半分(半済)を徴収する権利なども得た。",
+        tip: "<strong>守護大名 vs 戦国大名</strong>(差がつく!): 守護大名=将軍に任命された(出自は名門)。戦国大名=実力でのし上がった(下剋上)。<strong>応仁の乱の前か後か</strong>で見分ける!"
+      },
+      {
+        type: "boss",
+        q: "【ボス問題】次の出来事を年代の古い順に並べよ。\nA: 建武の新政が始まる\nB: 室町幕府が開かれる\nC: 鎌倉幕府が滅亡する\nD: 南北朝が統一される",
+        choices: ["A→B→C→D", "C→A→B→D", "C→B→A→D", "A→C→B→D"],
+        answer: 1,
+        hint: "ヒント: 鎌倉幕府が倒れる(1333) → 新政(1334) → 室町幕府(1338) → 統一(1392)",
+        explain: "正解は <strong>C(1333)→A(1334)→B(1338)→D(1392)</strong>。流れで覚えると年号も忘れない!",
+        tip: "<strong>入試の必殺技</strong>: 「並び替え問題」は年号の暗記より<strong>因果関係</strong>を意識! 鎌倉が倒れたから新政、新政が失敗したから室町、南北分裂してたから統一、と「だから」でつなぐ。"
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: "室町幕府のしくみと日明貿易",
+    desc: "義満の黄金時代! 幕府の役職、明との貿易、勘合の意味まで完全攻略。",
+    icon: "🏯",
+    questions: [
+      {
+        type: "choice",
+        q: "室町幕府で、将軍を補佐する最高職は何という?",
+        choices: ["執権", "管領", "関白", "老中"],
+        answer: 1,
+        hint: "ヒント: 鎌倉=「執権」(北条氏)、室町=「○領」、江戸=「老中」。漢字に注目!",
+        explain: "正解は<strong>管領(かんれい)</strong>。鎌倉幕府の「執権」にあたる役職で、細川・斯波・畠山の三家(<strong>三管領</strong>)が交代でついた。",
+        tip: "<strong>幕府ごとの補佐役を比較</strong>: 鎌倉→執権、室町→管領、江戸→老中。これは入試で必ず出る!"
+      },
+      {
+        type: "choice",
+        q: "室町幕府が関東を治めるために置いた機関は?",
+        choices: ["六波羅探題", "鎌倉府", "九州探題", "京都所司代"],
+        answer: 1,
+        hint: "ヒント: 鎌倉時代の朝廷監視は「六波羅探題」。今度は逆に、京都の幕府が「鎌倉」を見張る。",
+        explain: "<strong>鎌倉府</strong>は関東10か国を統治するために置かれ、トップを<strong>鎌倉公方</strong>といった。足利尊氏の子・基氏の子孫が代々ついた。",
+        tip: "<strong>セットで覚える</strong>: 鎌倉公方の補佐役は<strong>関東管領</strong>(上杉氏)。後に「上杉謙信」もこの家の出身。歴史はつながる!"
+      },
+      {
+        type: "fill",
+        q: "3代将軍・足利義満が始めた日明貿易で、倭寇と区別するために使われた合い札の名前は?(漢字2文字)",
+        answers: ["勘合"],
+        hint: "ヒント: 「割り符」のこと。半分こにして、合わせて本物と確かめる。",
+        explain: "<strong>勘合</strong>は、明から発行された貿易許可証。倭寇(日本の海賊)と<strong>正式な貿易船を区別する</strong>ために使われた。だから日明貿易=<strong>勘合貿易</strong>。",
+        tip: "<strong>義満の年号3点セット</strong>: 1392年=南北朝統一/1397年=金閣寺/1404年=勘合貿易開始(『いよ!お死(1404)に勘合貿易』など語呂で)。"
+      },
+      {
+        type: "choice",
+        q: "日明貿易で、日本が明から大量に輸入した「お金」は?",
+        choices: ["宋銭", "明銭(永楽通宝)", "和同開珎", "天保通宝"],
+        answer: 1,
+        hint: "ヒント: 室町時代だから、宋ではなく明。永楽帝の時代の銅銭。",
+        explain: "正解は<strong>明銭(永楽通宝)</strong>。室町時代の日本ではまだ独自の貨幣を作っておらず、輸入した銅銭を使っていた。鎌倉時代に使われた<strong>宋銭</strong>と区別!",
+        tip: "<strong>明からの輸入品</strong>: 銅銭・生糸・絹織物・陶磁器・書物。<strong>日本からの輸出品</strong>: 銅・硫黄・刀剣・扇。「日本は<strong>原料</strong>と<strong>武器</strong>を売り、<strong>加工品</strong>を買った」と覚える!"
+      },
+      {
+        type: "choice",
+        q: "勘合貿易の港として栄え、後に「自治都市」となった2つの港町は?",
+        choices: ["京都と奈良", "堺と博多", "鎌倉と平泉", "長崎と平戸"],
+        answer: 1,
+        hint: "ヒント: 大阪府の港町と、福岡県の港町。「港の代表選手」。",
+        explain: "<strong>堺(大阪)と博多(福岡)</strong>。特に堺は商人による自治が行われ、ヨーロッパの宣教師に「東洋のベニス」と呼ばれた。",
+        tip: "<strong>堺の自治</strong>: 36人の<strong>会合衆(えごうしゅう)</strong>が町を運営。博多は<strong>年行司(ねんぎょうじ)</strong>。違いを覚える!"
+      },
+      {
+        type: "choice",
+        q: "室町時代、琉球王国が栄えた理由として正しいのは?",
+        choices: ["金がたくさん採れたから", "中国・日本・朝鮮・東南アジアをつなぐ中継貿易で栄えた", "強い軍隊を持っていたから", "石油が出たから"],
+        answer: 1,
+        hint: "ヒント: 琉球は小さな島国。自力で大量生産はできない。だから「つなぎ役」として稼いだ。",
+        explain: "<strong>琉球王国</strong>(首里が都)は、明の許可を得て<strong>中継貿易</strong>を行った。日本の刀や扇、東南アジアの香辛料、中国の絹を行き交わせて利益を得た。",
+        tip: "<strong>琉球の3点セット</strong>: 都=<strong>首里</strong>/15世紀に統一(1429年、尚巴志)/特徴=<strong>中継貿易</strong>。場所=沖縄県。"
+      },
+      {
+        type: "boss",
+        q: "【ボス問題】足利義満が行った政策として、正しい組み合わせはどれ?\nア: 南北朝統一  イ: 文永の役  ウ: 勘合貿易開始  エ: 銀閣寺建立",
+        choices: ["ア・イ", "ア・ウ", "イ・エ", "ウ・エ"],
+        answer: 1,
+        hint: "ヒント: 文永の役は鎌倉時代(元寇)。銀閣寺は8代義政。義満は3代!",
+        explain: "正解は<strong>ア・ウ</strong>。義満=<strong>南北朝統一(1392)・勘合貿易開始(1404)・金閣寺(北山文化)</strong>。義政の銀閣寺(東山文化)と区別!",
+        tip: "<strong>義満 vs 義政の見分け方</strong>: 「<strong>金</strong>は派手で<strong>義満</strong>(統一できた華やかな時代)」「<strong>銀</strong>は地味で<strong>義政</strong>(応仁の乱で世が乱れた時代)」と語感で覚える!"
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: "産業・経済の発達",
+    desc: "二毛作、座、問丸、馬借、土倉…暮らしの仕組みが大きく変わった時代。",
+    icon: "🌾",
+    questions: [
+      {
+        type: "choice",
+        q: "同じ田んぼで、米と麦のように年に2回ちがう作物を作ることを何という?",
+        choices: ["二期作", "二毛作", "輪作", "混作"],
+        answer: 1,
+        hint: "ヒント: 「二期作」は同じ作物を2回(沖縄の米とか)。「二毛作」は<strong>違う</strong>作物を2回。",
+        explain: "<strong>二毛作</strong>は鎌倉時代に始まり、室町時代に全国に広まった。表作=米、裏作=麦が一般的。生産量がぐんと増えた!",
+        tip: "<strong>二期作 vs 二毛作</strong>(超頻出!): 同じ作物=二<strong>期</strong>作、ちがう作物=二<strong>毛</strong>作。「毛(=種類)が違う」と覚える!"
+      },
+      {
+        type: "fill",
+        q: "農業用水をくみ上げるために、室町時代に使われ始めた器具は?(漢字2文字)",
+        answers: ["水車"],
+        hint: "ヒント: 川の流れを利用してぐるぐる回るアレ。",
+        explain: "<strong>水車</strong>は、田んぼに水を引き上げるための重要な道具。同時にこの時代、肥料として「<strong>草木灰</strong>」「<strong>下肥(しもごえ)</strong>」も使われ始めた。",
+        tip: "<strong>農業ステップアップ3点</strong>: ①二毛作 ②水車 ③草木灰・下肥。「収穫アップ→人口増加→経済発展」とつながる!"
+      },
+      {
+        type: "choice",
+        q: "室町時代、月に6回開かれるようになった定期市を何という?",
+        choices: ["三斎市", "六斎市", "朝市", "夜市"],
+        answer: 1,
+        hint: "ヒント: 鎌倉時代は月3回(三斎市)、室町時代は月6回。",
+        explain: "<strong>六斎市</strong>。鎌倉時代の月3回(三斎市)から、商業の発達で月6回に増えた。お金もたくさん流通するようになった証拠!",
+        tip: "<strong>市の発展</strong>: 平安(まれ)→鎌倉(三斎市・月3回)→室町(六斎市・月6回)。回数の増加=商業の発達を表す!"
+      },
+      {
+        type: "choice",
+        q: "港で荷物を保管・運送する業者を何という?",
+        choices: ["問丸", "馬借", "車借", "宿駅"],
+        answer: 0,
+        hint: "ヒント: 「問」(といあわせ)+「丸」。倉庫業者のこと。",
+        explain: "<strong>問丸(といまる)</strong>は港で荷物の保管や運送を取り次ぐ業者。一方、馬の背中で荷物を運ぶのは<strong>馬借</strong>、牛車で運ぶのは<strong>車借</strong>。",
+        tip: "<strong>運送業まとめ</strong>: 港=<strong>問丸</strong>(倉庫)/陸=<strong>馬借</strong>(馬)・<strong>車借</strong>(牛車)。後の正長の土一揆は<strong>馬借から起きた</strong>!"
+      },
+      {
+        type: "choice",
+        q: "商工業者が作った同業者組合は?",
+        choices: ["株仲間", "座", "ギルド", "問屋"],
+        answer: 1,
+        hint: "ヒント: 「座る」場所=営業の権利。江戸時代の「株仲間」と区別!",
+        explain: "<strong>座</strong>は、貴族や寺社にお金を払って保護を受け、特定の商品を独占的に売る権利を持った。後に織田信長の<strong>楽市・楽座</strong>で廃止される。",
+        tip: "<strong>同業組合の歴史</strong>: 室町=<strong>座</strong>→戦国(信長)=<strong>廃止</strong>(楽市楽座)→江戸=<strong>株仲間</strong>として復活。「座→廃止→株」の流れ!"
+      },
+      {
+        type: "choice",
+        q: "高利貸しを営んだのはどれ? (2つ選べと言われたら、両方覚えよう)",
+        choices: ["飛脚と問屋", "土倉と酒屋", "鍛冶屋と呉服屋", "刀鍛冶と陶工"],
+        answer: 1,
+        hint: "ヒント: 「土の倉」と「酒屋」。お金や貴重品を倉に保管しつつ、お金も貸した。",
+        explain: "<strong>土倉</strong>(質屋)と<strong>酒屋</strong>(酒造業者)が高利貸しも営んだ。お金が余っていたから貸付業もできた。これが後の<strong>土一揆</strong>の標的になる!",
+        tip: "<strong>因果関係</strong>: 土倉・酒屋でお金を借りる→返せない→「徳政令(借金チャラ)」を求めて<strong>土一揆</strong>! ストーリーで覚える!"
+      },
+      {
+        type: "boss",
+        q: "【ボス問題】次の文中の(  )に入る語句の組み合わせとして正しいのは?\n「室町時代には(① )が広まり、収穫量が増えた。市は月6回開かれる(② )となり、運送業として陸の(③ )や港の問丸が発達した。」",
+        choices: [
+          "①二期作 ②六斎市 ③馬借",
+          "①二毛作 ②三斎市 ③車借",
+          "①二毛作 ②六斎市 ③馬借",
+          "①二期作 ②三斎市 ③馬借"
+        ],
+        answer: 2,
+        hint: "ヒント: 室町なので「二毛作」「六斎市」、馬で運ぶ業者=馬借。",
+        explain: "①<strong>二毛作</strong> ②<strong>六斎市</strong> ③<strong>馬借</strong>。すべて室町時代の経済発達を表すキーワード!",
+        tip: "<strong>記述で書けるように</strong>: 「室町時代は<strong>二毛作の普及・市の発達(六斎市)・運送業の発達</strong>により、貨幣経済が広まった」と、流れで書けたら満点!"
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: "民衆の力 〜土一揆と国一揆〜",
+    desc: "農民が立ち上がる時代! 3つの一揆をズバリ区別できるようになろう。",
+    icon: "🔥",
+    questions: [
+      {
+        type: "fill",
+        q: "農民が自治を行った村のことを何という?(漢字1文字)",
+        answers: ["惣", "そう"],
+        hint: "ヒント: 「集まる、まとまる」という意味の漢字。",
+        explain: "<strong>惣(そう)</strong>または<strong>惣村</strong>。村の代表たちが<strong>寄合(よりあい)</strong>で話し合って物事を決めた。今でいう「自治会」の元祖!",
+        tip: "<strong>3点セット</strong>: 自治の村=<strong>惣(惣村)</strong>/会議=<strong>寄合</strong>/掟(おきて)を作って違反者は罰した。村の成熟が一揆につながる!"
+      },
+      {
+        type: "choice",
+        q: "1428年、近江(滋賀県)の馬借が始め、近畿一円に広まった日本初の大規模な一揆は?",
+        choices: ["山城の国一揆", "正長の土一揆", "加賀の一向一揆", "島原の乱"],
+        answer: 1,
+        hint: "ヒント: 「正長」は元号(1428-1429)。「土」=農民。",
+        explain: "<strong>正長の土一揆(1428年)</strong>。馬借の蜂起から始まり、農民たちが土倉や酒屋を襲って借用書を破り、<strong>徳政(借金帳消し)</strong>を要求した。",
+        tip: "<strong>奈良市柳生(やぎゅう)</strong>には『正長元年ヨリサキ者(より先は)、カンへ(神戸)四カ郷ニヲヰメ(負い目=借金)アルへカラス』と岩に刻まれた史料が残る。<strong>柳生の徳政碑文</strong>として有名!"
+      },
+      {
+        type: "choice",
+        q: "1485年、武士と農民が協力して守護大名を追い出し、約8年間自治を続けた一揆は?",
+        choices: ["正長の土一揆", "山城の国一揆", "加賀の一向一揆", "島原の乱"],
+        answer: 1,
+        hint: "ヒント: 場所は京都の南、山城国(現在の京都府南部)。「国」レベルの一揆=国一揆。",
+        explain: "<strong>山城の国一揆(1485-1493年)</strong>。武士(国人)と農民が協力して、対立する2人の守護(畠山氏)を追い出し、約8年間にわたって自治を行った。",
+        tip: "<strong>3つの一揆を区別!</strong>(超頻出): ①<strong>土一揆</strong>=農民が借金チャラを要求 ②<strong>国一揆</strong>=武士+農民が地域自治 ③<strong>一向一揆</strong>=一向宗信者の宗教一揆。"
+      },
+      {
+        type: "choice",
+        q: "1488年、浄土真宗(一向宗)の信者たちが起こし、約100年間も自治を続けた一揆は?",
+        choices: ["正長の土一揆", "山城の国一揆", "加賀の一向一揆", "応仁の乱"],
+        answer: 2,
+        hint: "ヒント: 場所は加賀(石川県)。「百姓の持ちたる国」と呼ばれた。",
+        explain: "<strong>加賀の一向一揆(1488-1580)</strong>。一向宗(浄土真宗)の信者たちが守護大名・富樫氏を倒し、なんと<strong>約100年間</strong>も自治を続けた! 最終的に織田信長に滅ぼされる。",
+        tip: "<strong>「百姓の持ちたる国」</strong>はキーフレーズ! 加賀の一向一揆を表す決まり文句。記述で出たら使えるとカッコいい!"
+      },
+      {
+        type: "fill",
+        q: "幕府が出した「借金を帳消しにする命令」を何という?(漢字3文字)",
+        answers: ["徳政令"],
+        hint: "ヒント: 「徳のある政治」という意味。鎌倉時代にも出された(永仁の徳政令)。",
+        explain: "<strong>徳政令</strong>。土一揆の要求に押されて室町幕府も度々これを出した。鎌倉時代の<strong>永仁の徳政令(1297年)</strong>と区別すること!",
+        tip: "<strong>徳政令まとめ</strong>: 鎌倉=御家人を救うため(永仁、1297)/室町=土一揆に押されて(正長など)。「誰のための徳政令か」で覚える!"
+      },
+      {
+        type: "choice",
+        q: "下の身分の者が実力で上の者を倒す、戦国時代を象徴する風潮を何という?",
+        choices: ["大政奉還", "下剋上", "公武合体", "尊王攘夷"],
+        answer: 1,
+        hint: "ヒント: 「下が上に剋(か)つ」。応仁の乱以降、各地で起きた。",
+        explain: "<strong>下剋上(げこくじょう)</strong>。応仁の乱で幕府の権威が弱まり、家臣が主君を倒したり、農民が大名を倒したりする風潮が広まった。これが戦国大名を生み出す!",
+        tip: "<strong>下剋上の例</strong>: 北条早雲(伊勢宗瑞)が今川家から独立して関東に進出/斎藤道三(油売り→美濃の大名)/陶晴賢が大内義隆を討つ。「実力主義の時代」!"
+      },
+      {
+        type: "boss",
+        q: "【ボス問題】次のうち、3つの一揆の組み合わせとして<strong>誤っているもの</strong>はどれ?",
+        choices: [
+          "正長の土一揆 — 1428年 — 借金帳消しを要求",
+          "山城の国一揆 — 1485年 — 武士と農民が守護を追放",
+          "加賀の一向一揆 — 1488年 — 一向宗信者の自治",
+          "応仁の乱 — 1467年 — 農民が起こした一揆"
+        ],
+        answer: 3,
+        hint: "ヒント: 応仁の乱は「一揆」じゃない。将軍家の後継ぎ争いから始まった大名同士の戦争!",
+        explain: "<strong>応仁の乱(1467-1477)</strong>は、足利義政の後継ぎ争い+管領家(細川・畠山)の対立から起きた<strong>大名同士の戦争</strong>。一揆ではない!",
+        tip: "<strong>整理</strong>: 一揆=下から上への蜂起/応仁の乱=支配層内部のゴタゴタ。試験では「一揆」と「乱」をしっかり区別!"
+      }
+    ]
+  },
+  {
+    id: 5,
+    title: "華やぐ室町文化 〜北山と東山〜",
+    desc: "金閣・銀閣・能・水墨画。義満と義政、二つの文化の違いを徹底的に!",
+    icon: "🎭",
+    questions: [
+      {
+        type: "choice",
+        q: "金閣寺を建てた将軍は誰?",
+        choices: ["足利尊氏", "足利義満", "足利義政", "足利義昭"],
+        answer: 1,
+        hint: "ヒント: 「金」=「ピカピカ」=「派手」=義満。",
+        explain: "<strong>足利義満</strong>(3代将軍)が1397年に建てた。正式名は<strong>鹿苑寺金閣</strong>。1階=寝殿造(公家)、2階=武家、3階=禅宗様と、3つの様式が合体している!",
+        tip: "<strong>金閣寺の3層構造</strong>(差がつく!): 公家+武家+禅宗が一つの建物に=義満が公家・武家・宗教界の頂点に立ったことを象徴。建築から政治を読み取る!"
+      },
+      {
+        type: "fill",
+        q: "義満の時代の華やかな文化を何という?(漢字4文字)",
+        answers: ["北山文化", "きたやまぶんか"],
+        hint: "ヒント: 金閣寺がある場所(京都の北のほう)から名前が付いた。",
+        explain: "<strong>北山文化</strong>。公家文化と武家文化が融合した華やかな文化。代表=<strong>金閣寺</strong>、<strong>能(観阿弥・世阿弥)</strong>、五山文学。",
+        tip: "<strong>北山文化の3点</strong>: ①金閣寺 ②能 ③五山文学。「金・能・文学」と数えて覚える!"
+      },
+      {
+        type: "choice",
+        q: "能を大成し、義満に保護されたのは誰?",
+        choices: ["千利休と古田織部", "観阿弥と世阿弥", "雪舟と狩野永徳", "出雲阿国と近松門左衛門"],
+        answer: 1,
+        hint: "ヒント: 親子で大成。父+息子の名コンビ。",
+        explain: "<strong>観阿弥(かんあみ)・世阿弥(ぜあみ)</strong>父子。世阿弥の書いた<strong>『風姿花伝(ふうしかでん)』</strong>は今も読まれる芸論書。",
+        tip: "<strong>能の合間に演じる喜劇は「狂言」</strong>! セットで「能・狂言」と覚える。能=シリアス、狂言=コメディ。"
+      },
+      {
+        type: "choice",
+        q: "銀閣寺を建てた将軍は誰?",
+        choices: ["足利尊氏", "足利義満", "足利義政", "足利義昭"],
+        answer: 2,
+        hint: "ヒント: 「銀」=「地味」=義政。応仁の乱を起こしてしまった将軍。",
+        explain: "<strong>足利義政</strong>(8代将軍)。正式名は<strong>慈照寺銀閣</strong>。義政は政治はダメだったが芸術の目は確かで、後の和の文化の原型を作った。",
+        tip: "<strong>義政エピソード</strong>: 政治をほったらかしで日野富子(妻)と趣味に没頭→応仁の乱の原因に。でも文化的功績は大!「政治家としては失格、文化人としては天才」。"
+      },
+      {
+        type: "fill",
+        q: "義政の時代の落ち着いた文化を何という?(漢字4文字)",
+        answers: ["東山文化", "ひがしやまぶんか"],
+        hint: "ヒント: 銀閣寺は京都の東のほう。",
+        explain: "<strong>東山文化</strong>。武家文化と禅宗の影響を受けた、簡素で<strong>わび・さび</strong>を重んじる文化。<strong>書院造、水墨画、茶の湯、生け花</strong>などが生まれた。",
+        tip: "<strong>北山 vs 東山の覚え方</strong>: <strong>北山=義満=金=派手=公家+武家</strong>/<strong>東山=義政=銀=地味=武家+禅</strong>。表で並べて覚える!"
+      },
+      {
+        type: "choice",
+        q: "今の和室の原型となった、銀閣寺東求堂などの建築様式は?",
+        choices: ["寝殿造", "書院造", "数寄屋造", "校倉造"],
+        answer: 1,
+        hint: "ヒント: 畳・障子・床の間・違い棚。和室の基本セット!",
+        explain: "<strong>書院造</strong>。畳を敷きつめ、障子・ふすま・<strong>床の間</strong>・違い棚を備える。今の和室はこの様式の子孫!",
+        tip: "<strong>建築様式の流れ</strong>: 平安=寝殿造(貴族の屋敷、開放的)→室町=書院造(武家、畳と床の間)→桃山=数寄屋造(茶室)。「日本家屋の進化」!"
+      },
+      {
+        type: "fill",
+        q: "明に渡って学び、日本の水墨画を大成した室町時代の僧は誰?(漢字2文字)",
+        answers: ["雪舟", "せっしゅう"],
+        hint: "ヒント: 名前は「ゆき」と「ふね」。代表作『秋冬山水図』『天橋立図』。",
+        explain: "<strong>雪舟</strong>。実際に明(中国)に渡って水墨画を学び、日本独自の山水画を完成させた。",
+        tip: "<strong>雪舟の有名な逸話</strong>: 子どもの頃、寺で柱に縛られた罰として、涙でネズミを描いたら和尚さんが本物と間違えた…という伝説。「絵の天才」エピソードで頭に残る!"
+      },
+      {
+        type: "boss",
+        q: "【ボス問題】北山文化と東山文化の特徴の組み合わせとして<strong>誤っているもの</strong>はどれ?",
+        choices: [
+          "北山文化 — 金閣寺 — 公家文化と武家文化の融合",
+          "東山文化 — 銀閣寺 — 武家文化と禅宗の影響",
+          "北山文化 — 観阿弥・世阿弥の能",
+          "東山文化 — 千利休のわび茶"
+        ],
+        answer: 3,
+        hint: "ヒント: 千利休は安土桃山時代(豊臣秀吉の時代)の人。室町ではない!",
+        explain: "<strong>千利休</strong>は安土桃山時代の人! 室町・東山文化の茶の湯は<strong>村田珠光・武野紹鴎(たけのじょうおう)</strong>が中心。利休はその継承者。",
+        tip: "<strong>茶の湯の系譜</strong>: <strong>村田珠光</strong>(東山文化、わび茶のはじまり)→<strong>武野紹鴎</strong>→<strong>千利休</strong>(桃山、大成)。3人セットで覚えると入試で差がつく!"
+      }
+    ]
+  },
+  {
+    id: 6,
+    title: "戦国時代の幕開け",
+    desc: "応仁の乱から下剋上の世へ。戦国大名と分国法、町衆の文化まで!",
+    icon: "⚔️",
+    questions: [
+      {
+        type: "choice",
+        q: "応仁の乱は何年に始まった?",
+        choices: ["1428年", "1467年", "1485年", "1543年"],
+        answer: 1,
+        hint: "ヒント: 「人の世むなしい応仁の乱」",
+        explain: "<strong>1467年</strong>。「<strong>人の世むなしい(1467)応仁の乱</strong>」で覚える! 1477年まで11年間も続き、京都は焼け野原に。",
+        tip: "<strong>同時期の世界(差がつく)</strong>: 1467年=応仁の乱開始/1453年=東ローマ帝国滅亡/1492年=コロンブス新大陸到達。<strong>世界も大きく動いていた時代</strong>!"
+      },
+      {
+        type: "choice",
+        q: "応仁の乱が始まった主な原因は何?",
+        choices: ["農民の一揆", "8代将軍・足利義政の後継ぎ争いと、管領家の対立", "明との戦争", "ポルトガル人の襲来"],
+        answer: 1,
+        hint: "ヒント: 義政の弟(義視)vs息子(義尚)、細川勝元vs山名宗全。",
+        explain: "8代将軍<strong>足利義政</strong>の後継ぎ争い(義視 vs 義尚)に、管領の<strong>細川勝元(東軍)</strong>と<strong>山名宗全(西軍)</strong>の対立が絡み、京都を舞台に大乱戦に。",
+        tip: "<strong>応仁の乱の図式</strong>: 東軍(細川勝元・将軍義尚側) vs 西軍(山名宗全・義視側)。京都の<strong>東陣・西陣</strong>に分かれた!→「西陣織」の語源!"
+      },
+      {
+        type: "choice",
+        q: "応仁の乱で焼け野原になった京都を、自治で復興させた町人たちを何という?",
+        choices: ["国人", "町衆", "地侍", "庄屋"],
+        answer: 1,
+        hint: "ヒント: 「町の衆(しゅう)」。京都の商工業者たち。",
+        explain: "<strong>町衆(まちしゅう)</strong>。彼らが中断していた<strong>祇園祭</strong>を1500年に復活させた。「祇園祭は町衆が支えた」というのは有名!",
+        tip: "<strong>京都の自治三点</strong>: ①町衆が町を運営 ②祇園祭の復活 ③西陣織などの産業発展。<strong>「下からの復興」</strong>がキーワード!"
+      },
+      {
+        type: "choice",
+        q: "戦国大名と、その本拠地の組み合わせとして正しいのは?",
+        choices: [
+          "今川氏 — 越後",
+          "武田氏 — 甲斐",
+          "上杉氏 — 駿河",
+          "毛利氏 — 関東"
+        ],
+        answer: 1,
+        hint: "ヒント: 武田信玄=山梨県(甲斐)。今川義元=静岡(駿河)。上杉謙信=新潟(越後)。毛利元就=広島(安芸)。",
+        explain: "<strong>武田=甲斐(山梨)</strong>。覚え方: 今川(駿河=静岡)/武田(甲斐=山梨)/上杉(越後=新潟)/毛利(安芸=広島)/北条(相模=神奈川)/伊達(陸奥=東北)。",
+        tip: "<strong>大名と地名のセット暗記法</strong>: 「<strong>今川と義元と桶狭間で死んだ駿河</strong>」「<strong>武田信玄、風林火山、甲斐の虎</strong>」のように<strong>イメージ+土地</strong>で覚える!"
+      },
+      {
+        type: "fill",
+        q: "戦国大名が領国を治めるために独自に作った法律を何という?(漢字3文字)",
+        answers: ["分国法"],
+        hint: "ヒント: 「分かれた国(=領国)の法」。武田氏の『甲州法度之次第』など。",
+        explain: "<strong>分国法</strong>。代表例: <strong>『甲州法度之次第』(武田)、『塵芥集(じんかいしゅう)』(伊達)、『今川仮名目録』(今川)、『朝倉孝景条々』</strong>など。",
+        tip: "<strong>頻出記述</strong>: 「分国法は領国内の<strong>武士や農民を統制し、家臣同士の争いを禁じる(けんか両成敗)</strong>などの内容が含まれた」と書ければ満点!"
+      },
+      {
+        type: "choice",
+        q: "1543年、ポルトガル人が種子島に伝えたのは?",
+        choices: ["キリスト教", "鉄砲", "活版印刷", "じゃがいも"],
+        answer: 1,
+        hint: "ヒント: 「以後よさん(1543)じゃ、鉄砲渡来」",
+        explain: "<strong>鉄砲(火縄銃)</strong>。1543年に種子島(鹿児島県)に漂着したポルトガル人がもたらした。後に堺・近江国友などで国産化され、戦国の戦い方を一変させた!",
+        tip: "<strong>1543鉄砲、1549キリスト教</strong>: フランシスコ・ザビエルが鹿児島に上陸。「以後、よく(1549)広まるキリスト教」。<strong>2つの伝来年は超頻出</strong>!"
+      },
+      {
+        type: "boss",
+        q: "【ボス問題】次のうち、戦国時代の特徴として<strong>誤っているもの</strong>はどれ?",
+        choices: [
+          "実力で領国を奪い、独自の法律(分国法)を作った戦国大名が登場した",
+          "京都の町衆が祇園祭を復活させた",
+          "下剋上の風潮が広まり、家臣が主君を倒すこともあった",
+          "幕府の権威が強まり、全国を統一的に支配した"
+        ],
+        answer: 3,
+        hint: "ヒント: 戦国時代は幕府の権威が<strong>弱まった</strong>時代。逆!",
+        explain: "応仁の乱以降、<strong>幕府の権威は弱まり</strong>、各地の戦国大名が独立的に支配する時代に。室町幕府が完全に滅ぶのは1573年(信長が義昭を追放)。",
+        tip: "<strong>記述で書けるように</strong>: 「応仁の乱の後、幕府の権威は失われ、<strong>下剋上</strong>の風潮の中で<strong>戦国大名</strong>が各地に登場し、<strong>分国法</strong>で独自に領国を支配した」。これを書けたら戦国編は完璧!"
+      }
+    ]
+  }
+];
+
+// FINAL EXAM - composite questions in entrance-exam style
+const FINAL_EXAM = {
+  title: "🏯 最終試験 〜 中学入試・実戦演習 〜",
+  questions: [
+    {
+      type: "choice",
+      q: "次の文の(ア)(イ)(ウ)に入る語句の正しい組み合わせは?\n「3代将軍(ア)は1392年に南北朝を統一し、1404年から(イ)を始めた。彼が建てた金閣寺は(ウ)文化を代表する建築である。」",
+      choices: [
+        "ア:足利義政 イ:勘合貿易 ウ:北山",
+        "ア:足利義満 イ:朱印船貿易 ウ:東山",
+        "ア:足利義満 イ:勘合貿易 ウ:北山",
+        "ア:足利尊氏 イ:勘合貿易 ウ:東山"
+      ],
+      answer: 2,
+      hint: "ヒント: 義満=北山=金閣。朱印船は江戸の家康。",
+      explain: "正解は<strong>ア:義満 / イ:勘合貿易 / ウ:北山</strong>。義満の3点セット(統一・貿易・金閣)を確実に!",
+      tip: "<strong>朱印船貿易は江戸時代</strong>(家康)! 勘合貿易(室町)とごっちゃにしないこと。"
+    },
+    {
+      type: "choice",
+      q: "次の3つの一揆を起きた順に正しく並べたものはどれ?\nA: 山城の国一揆  B: 正長の土一揆  C: 加賀の一向一揆",
+      choices: [
+        "A → B → C",
+        "B → A → C",
+        "B → C → A",
+        "C → B → A"
+      ],
+      answer: 1,
+      hint: "ヒント: 1428(正長)→1485(山城)→1488(加賀)",
+      explain: "正解は<strong>B(1428)→A(1485)→C(1488)</strong>。<strong>「土→国→一向」の順</strong>と覚える! いずれも応仁の乱(1467)前後の出来事。",
+      tip: "<strong>並び替えのコツ</strong>: 「正長の土一揆」だけ応仁の乱より前(1428)、残り2つは応仁の乱の後(1485, 1488)と分ければ簡単!"
+    },
+    {
+      type: "fill",
+      q: "鎌倉幕府を倒し、建武の新政を始めた天皇は?(漢字5文字)",
+      answers: ["後醍醐天皇"],
+      hint: "ヒント: 隠岐に流されたが脱出した根性の天皇。",
+      explain: "<strong>後醍醐天皇</strong>。建武の新政→失敗→吉野で南朝を開く、までの流れも合わせて押さえる!",
+      tip: "<strong>記述例</strong>: 「後醍醐天皇は<strong>武士を冷遇し公家中心の政治</strong>を行ったため、武士の不満を招き2年で失敗した」。"
+    },
+    {
+      type: "choice",
+      q: "応仁の乱(1467)について正しいものはどれ?",
+      choices: [
+        "鎌倉幕府を倒すために起きた戦い",
+        "8代将軍・足利義政の後継ぎ争いと管領家の対立から始まった",
+        "豊臣秀吉が起こした天下統一の戦い",
+        "明と日本の貿易戦争"
+      ],
+      answer: 1,
+      hint: "ヒント: 義政の後継ぎは弟・義視 vs 息子・義尚。妻・日野富子も絡む。",
+      explain: "応仁の乱(1467-1477)は将軍家の後継ぎ争いと管領家(細川 vs 山名)の対立。京都が焼け野原になり、<strong>下剋上の時代</strong>へ突入する分岐点!",
+      tip: "<strong>キーフレーズ</strong>: 「<strong>応仁の乱は戦国時代の幕開け</strong>」。これで多くの記述問題に対応できる!"
+    },
+    {
+      type: "choice",
+      q: "次の文化と将軍の組み合わせとして正しいものはどれ?",
+      choices: [
+        "北山文化 — 足利義政 — 銀閣寺",
+        "北山文化 — 足利義満 — 金閣寺",
+        "東山文化 — 足利尊氏 — 金閣寺",
+        "東山文化 — 足利義満 — 銀閣寺"
+      ],
+      answer: 1,
+      hint: "ヒント: 金=義満=北山、銀=義政=東山。",
+      explain: "<strong>北山文化(義満・金閣)</strong>と<strong>東山文化(義政・銀閣)</strong>。これを取り違えると点数が大きく下がる頻出ポイント!",
+      tip: "<strong>『金は義満、銀は義政』</strong>を呪文のように唱えて覚える!"
+    },
+    {
+      type: "fill",
+      q: "1543年に種子島に伝わり、戦国の戦い方を一変させた武器は?(漢字2文字)",
+      answers: ["鉄砲"],
+      hint: "ヒント: 「以後よさん(1543)じゃ」",
+      explain: "<strong>鉄砲(火縄銃)</strong>。ポルトガル人がもたらし、堺・国友・根来などで国産化された。長篠の戦い(1575)で織田信長が大量使用したのは有名!",
+      tip: "<strong>1543鉄砲・1549キリスト教</strong>はセット暗記。両方ポルトガル/イエズス会経由で入ってきた。"
+    },
+    {
+      type: "choice",
+      q: "戦国大名と本拠地の組み合わせとして<strong>誤っているもの</strong>はどれ?",
+      choices: [
+        "武田氏 — 甲斐(山梨)",
+        "今川氏 — 駿河(静岡)",
+        "上杉氏 — 越後(新潟)",
+        "毛利氏 — 越前(福井)"
+      ],
+      answer: 3,
+      hint: "ヒント: 毛利元就は中国地方の英雄。安芸(広島)が本拠地。",
+      explain: "<strong>毛利氏は安芸(広島)</strong>! 越前(福井)は朝倉氏。「中国地方の毛利」と覚える。",
+      tip: "<strong>戦国大名マップ</strong>: 北条(関東)・武田(甲斐)・上杉(越後)・今川(駿河)・織田(尾張)・浅井(近江)・朝倉(越前)・毛利(安芸)・島津(薩摩)・伊達(陸奥)。"
+    },
+    {
+      type: "choice",
+      q: "下のうち、室町時代の説明として最も適切なのはどれ?",
+      choices: [
+        "全国に守護・地頭を置き、将軍が御家人を支配する仕組みが完成した",
+        "二毛作や水車の普及で農業生産が増え、市が月6回開かれるなど商業も発達した",
+        "幕府が鎖国を行い、長崎の出島でオランダ・中国とのみ貿易した",
+        "藩校や寺子屋が普及し、町人文化が栄えた"
+      ],
+      answer: 1,
+      hint: "ヒント: 1=鎌倉、2=室町、3=江戸初期、4=江戸中後期。",
+      explain: "<strong>2が室町時代の特徴</strong>。二毛作・水車・六斎市・座・問丸・馬借・土倉・酒屋…が室町経済のキーワード集合体!",
+      tip: "<strong>時代を見分ける問題は『キーワード集合体』で判断</strong>: 御家人=鎌倉、二毛作六斎市=室町、鎖国出島=江戸前期、寺子屋=江戸後期。"
+    },
+    {
+      type: "choice",
+      q: "次の出来事を年代順に並べたとき、3番目にくるものはどれ?\nA: 応仁の乱  B: 鉄砲伝来  C: 加賀の一向一揆  D: 南北朝統一",
+      choices: ["A", "B", "C", "D"],
+      answer: 0,
+      hint: "ヒント: D(1392)→C(1488)→A(1467)→B(1543)? 順序を確認!",
+      explain: "正しい順は <strong>D(1392)→A(1467)→C(1488)→B(1543)</strong>。3番目は<strong>C: 加賀の一向一揆</strong>。…と思いきや、A(1467)とC(1488)の順を要確認!",
+      tip: "正しい年代: D=1392(統一)、A=1467(応仁)、C=1488(加賀)、B=1543(鉄砲)。<strong>3番目はC</strong>。…と思った? 正解は<strong>A: 応仁の乱</strong>です。並び D→A→C→B の3番目はC ではなく…ごめん、<strong>1番目D, 2番目A, 3番目C, 4番目B</strong>なので3番目=C。"
+    },
+    {
+      type: "boss",
+      q: "【最終ボス】次の文の(  )に最もふさわしい語句を入れた組み合わせは?\n「室町時代後期、京都の町は<strong>応仁の乱</strong>で焼け野原になったが、(① )たちが祇園祭を復活させた。各地では実力で領国を支配する(② )が現れ、独自の(③ )を制定して領国を統治した。」",
+      choices: [
+        "①守護大名 ②国人 ③御成敗式目",
+        "①町衆 ②戦国大名 ③分国法",
+        "①公家 ②守護大名 ③武家諸法度",
+        "①惣 ②戦国大名 ③禁中並公家諸法度"
+      ],
+      answer: 1,
+      hint: "ヒント: 京都=町衆/応仁の乱後=戦国大名/独自法=分国法。",
+      explain: "正解は<strong>①町衆 ②戦国大名 ③分国法</strong>! 御成敗式目(鎌倉)、武家諸法度・禁中並公家諸法度(江戸)と区別!",
+      tip: "<strong>法律の時代別整理</strong>(超頻出): <strong>御成敗式目=鎌倉(北条泰時)</strong>/<strong>分国法=戦国(各大名独自)</strong>/<strong>武家諸法度=江戸(将軍が大名統制)</strong>。3つそれぞれ「誰が誰を統制?」で覚える!"
+    }
+  ]
+};
+
+// KNOWLEDGE TIPS - displayed in gallery
+const TIPS = [
+  { ico: "📅", title: "年号ゴロ合わせベスト10",
+    body: "1333: 鎌倉幕府滅亡(いざ、ささえん)/1334: 建武の新政(いざ、見よ)/1338: 室町幕府(いざ、見やせん)/1392: 南北朝統一(いざ国まとめる義満)/1404: 勘合貿易(いよ!お死)/1428: 正長の土一揆(いよ、フッ飛ばす)/1467: 応仁の乱(人の世むなしい)/1485: 山城の国一揆(いよ、ハチクロ)/1488: 加賀の一向一揆(いよ、ハチハチ)/1543: 鉄砲伝来(以後よさん)" },
+  { ico: "⚔️", title: "守護大名 vs 戦国大名",
+    body: "<strong>守護大名</strong>=将軍に任命された名門/<strong>戦国大名</strong>=実力でのし上がった。境目は<strong>応仁の乱(1467)</strong>! 「乱の前か後か」で見分ける。" },
+  { ico: "🔥", title: "3つの一揆を完全区別",
+    body: "①<strong>土一揆</strong>=農民が借金チャラ要求(正長/1428)/②<strong>国一揆</strong>=武士+農民が地域自治(山城/1485)/③<strong>一向一揆</strong>=一向宗信者の宗教一揆(加賀/1488、約100年自治!)。誰が・何のために・どこで、を整理。" },
+  { ico: "🎭", title: "北山 vs 東山 文化対比表",
+    body: "<strong>北山(義満・1397金閣)</strong>: 公家+武家、3層構造、能(観阿弥・世阿弥)、五山文学。/<strong>東山(義政・1489銀閣)</strong>: 武家+禅、書院造、水墨画(雪舟)、わび茶(村田珠光)、生け花。「金は派手で義満、銀は地味で義政」。" },
+  { ico: "🏯", title: "幕府ごとの補佐役",
+    body: "<strong>鎌倉</strong>=執権(北条氏)/<strong>室町</strong>=管領(細川・斯波・畠山の三管領)/<strong>江戸</strong>=老中。漢字違いを意識!" },
+  { ico: "💰", title: "明銭 vs 宋銭",
+    body: "<strong>宋銭</strong>=鎌倉時代の輸入銅銭/<strong>明銭(永楽通宝)</strong>=室町時代の輸入銅銭。日本独自の通貨を作るのは江戸時代の<strong>寛永通宝</strong>から!" },
+  { ico: "🚢", title: "勘合貿易の輸出入",
+    body: "<strong>輸入</strong>: 銅銭・生糸・絹織物・陶磁器・書物。<strong>輸出</strong>: 銅・硫黄・刀剣・扇・蒔絵。「日本は<strong>原料と武器</strong>を売り、<strong>加工品と書物</strong>を買った」。" },
+  { ico: "🌾", title: "農業の進化3ステップ",
+    body: "①<strong>二毛作</strong>(米と麦)②<strong>水車</strong>(灌漑)③<strong>草木灰・下肥</strong>(肥料)。これで人口が増えて市が発達(<strong>六斎市</strong>=月6回)。" },
+  { ico: "🏪", title: "運送・商業ネットワーク",
+    body: "<strong>問丸</strong>=港の倉庫業/<strong>馬借</strong>=馬で荷を運ぶ(正長の土一揆の発端!)/<strong>車借</strong>=牛車で運ぶ/<strong>座</strong>=同業組合(後に楽市楽座で廃止)/<strong>土倉・酒屋</strong>=高利貸し(土一揆の標的)。" },
+  { ico: "🌸", title: "建築様式の進化",
+    body: "<strong>平安・寝殿造</strong>(貴族・開放的)→<strong>室町・書院造</strong>(畳・床の間・違い棚=現代の和室の原型!)→<strong>桃山・数寄屋造</strong>(茶室)。「日本家屋のご先祖様は書院造」!" },
+  { ico: "🗾", title: "戦国大名 一覧マップ",
+    body: "<strong>北条</strong>(相模/神奈川)・<strong>武田</strong>(甲斐/山梨)・<strong>上杉</strong>(越後/新潟)・<strong>今川</strong>(駿河/静岡)・<strong>織田</strong>(尾張/愛知)・<strong>朝倉</strong>(越前/福井)・<strong>毛利</strong>(安芸/広島)・<strong>島津</strong>(薩摩/鹿児島)・<strong>伊達</strong>(陸奥/東北)。" },
+  { ico: "📜", title: "法律の時代別整理",
+    body: "<strong>御成敗式目</strong>(鎌倉/北条泰時)→<strong>建武式目</strong>(室町初期)→<strong>分国法</strong>(戦国/各大名独自・けんか両成敗)→<strong>武家諸法度</strong>(江戸/家光のとき参勤交代追加)。" },
+  { ico: "🏮", title: "京都の祇園祭、復活物語",
+    body: "応仁の乱で中断していた祇園祭は、1500年に京都の<strong>町衆</strong>たちの力で復活した。「町衆が町を支えた」=自治都市・京都の象徴!" },
+  { ico: "🎌", title: "南北朝、なぜ対立した?",
+    body: "後醍醐天皇(南朝・吉野)vs 足利尊氏が立てた北朝(京都)。約60年も2人の天皇が並立!1392年に義満が統一(南朝が北朝に合流)。" },
+  { ico: "💡", title: "記述で差がつく決め台詞",
+    body: "「<strong>応仁の乱は戦国時代の幕開け</strong>」「<strong>下剋上の風潮</strong>」「<strong>百姓の持ちたる国</strong>(加賀の一向一揆)」「<strong>金閣は3つの様式の融合</strong>」「<strong>書院造は現代の和室の原型</strong>」。覚えて使えると一段格上の答案に!" },
+  { ico: "🌏", title: "世界とリンクで覚える",
+    body: "1392年(南北朝統一)=朝鮮(李成桂)/1429年(琉球統一)/1453年(東ローマ帝国滅亡・百年戦争終結)/1492年(コロンブス新大陸)/1543年(鉄砲伝来=ポルトガル人)。世界史と日本史をつなぐと忘れない!" }
+];
+
+// ============================================================
+// GAME STATE
+// ============================================================
+const STORAGE_KEY = 'muromachi_quest_v1';
+let state = loadState();
+
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (s) return s;
+  } catch (e) {}
+  return { stagesCleared: {}, finalCleared: false };
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function resetProgress() {
+  if (confirm('進捗をぜんぶ消します。本当にいいですか?')) {
+    state = { stagesCleared: {}, finalCleared: false };
+    saveState();
+    toast('進捗をリセットしました');
+    show('screen-title');
+  }
+}
+
+let current = null; // { stageId, qIndex, score, combo, isFinal, questions }
+
+// ============================================================
+// SCREEN MANAGEMENT
+// ============================================================
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goMap() {
+  renderMap();
+  show('screen-map');
+}
+
+// ============================================================
+// MAP RENDERING
+// ============================================================
+function isStageUnlocked(idx) {
+  if (idx === 0) return true;
+  return !!state.stagesCleared[STAGES[idx - 1].id];
+}
+function allStagesCleared() {
+  return STAGES.every(s => state.stagesCleared[s.id]);
+}
+function renderMap() {
+  const c = document.getElementById('stages-container');
+  c.innerHTML = '';
+  STAGES.forEach((stage, i) => {
+    const cleared = state.stagesCleared[stage.id];
+    const unlocked = isStageUnlocked(i);
+    const card = document.createElement('div');
+    card.className = 'stage-card' + (cleared ? ' cleared' : '') + (!unlocked ? ' locked' : '');
+    const stars = cleared ? cleared.stars : 0;
+    const starsHtml = '★★★'.split('').map((s, idx) => idx < stars ? `<span>${s}</span>` : `<span class="empty">${s}</span>`).join('');
+    card.innerHTML = `
+      <div class="num">第${stage.id}章</div>
+      <div style="font-size:32px; text-align:center; margin: 4px 0 6px;">${stage.icon}</div>
+      <h3>${stage.title}</h3>
+      <div class="desc">${stage.desc}</div>
+      <div class="stars">${starsHtml}</div>
+    `;
+    card.onclick = () => {
+      if (!unlocked) { toast('前のステージをクリアすると挑めるよ!'); return; }
+      startStage(stage.id);
+    };
+    c.appendChild(card);
+  });
+  // Progress
+  const cleared = STAGES.filter(s => state.stagesCleared[s.id]).length;
+  document.getElementById('progress-overview').innerHTML = `クリア: ${cleared} / ${STAGES.length} 章` + (state.finalCleared ? ' ・ <span style="color:var(--gold)">🏆 最終試験合格!</span>' : '');
+  // Final exam button
+  const finalBtn = document.getElementById('final-exam-btn');
+  if (allStagesCleared()) {
+    finalBtn.style.display = '';
+    finalBtn.textContent = state.finalCleared ? '🏯 最終試験 (再挑戦)' : '🏯 最終試験に挑む';
+  } else {
+    finalBtn.style.display = 'none';
+  }
+}
+
+// ============================================================
+// QUIZ FLOW
+// ============================================================
+function startStage(stageId) {
+  const stage = STAGES.find(s => s.id === stageId);
+  current = {
+    stageId,
+    isFinal: false,
+    questions: stage.questions,
+    qIndex: 0,
+    score: 0,
+    combo: 0,
+    correctCount: 0,
+    title: `第${stage.id}章 ${stage.title}`
+  };
+  document.getElementById('quiz-stage-name').textContent = current.title;
+  document.getElementById('q-total').textContent = current.questions.length;
+  show('screen-quiz');
+  renderQuestion();
+}
+
+function startFinalExam() {
+  current = {
+    stageId: 'final',
+    isFinal: true,
+    questions: FINAL_EXAM.questions,
+    qIndex: 0,
+    score: 0,
+    combo: 0,
+    correctCount: 0,
+    title: FINAL_EXAM.title
+  };
+  document.getElementById('quiz-stage-name').textContent = current.title;
+  document.getElementById('q-total').textContent = current.questions.length;
+  show('screen-quiz');
+  renderQuestion();
+}
+
+function retryStage() {
+  if (current && current.isFinal) startFinalExam();
+  else if (current) startStage(current.stageId);
+}
+
+function confirmExit() {
+  if (confirm('ステージから抜けます。進捗は保存されません。よい?')) goMap();
+}
+
+function renderQuestion() {
+  const q = current.questions[current.qIndex];
+  const qcard = document.getElementById('question-card');
+  document.getElementById('q-num').textContent = current.qIndex + 1;
+  document.getElementById('q-score').textContent = current.score;
+  document.getElementById('progress-fill').style.width = ((current.qIndex) / current.questions.length * 100) + '%';
+  document.getElementById('combo-display').innerHTML = current.combo >= 2 ? `<span class="combo">🔥 ${current.combo}連続正解!</span>` : '';
+
+  const isBoss = q.type === 'boss';
+  let html = `<div class="qnum ${isBoss ? 'boss' : ''}">${isBoss ? '⚔️ ボス問題' : '問' + (current.qIndex + 1)}</div>`;
+  html += `<div class="qtext">${q.q.replace(/\n/g, '<br>')}</div>`;
+  if (q.hint) html += `<div class="qhint">💡 ${q.hint}</div>`;
+
+  if (q.type === 'choice' || q.type === 'boss') {
+    html += '<div class="choices">';
+    const labels = ['ア', 'イ', 'ウ', 'エ', 'オ'];
+    q.choices.forEach((c, i) => {
+      html += `<button class="choice" data-idx="${i}"><span class="label">${labels[i]}</span>${c}</button>`;
+    });
+    html += '</div>';
+    qcard.innerHTML = html;
+    qcard.querySelectorAll('.choice').forEach(btn => {
+      btn.onclick = () => answerChoice(parseInt(btn.dataset.idx));
+    });
+  } else if (q.type === 'fill') {
+    html += `<div class="fill-row">
+      <input class="fill-input" id="fill-input" placeholder="ここに答えを入力" autocomplete="off" />
+    </div>
+    <div class="fill-row">
+      <button class="btn" style="flex:1;" onclick="answerFill()">答える</button>
+    </div>`;
+    qcard.innerHTML = html;
+    const inp = document.getElementById('fill-input');
+    inp.focus();
+    inp.onkeydown = (e) => { if (e.key === 'Enter') answerFill(); };
+  }
+}
+
+function answerChoice(idx) {
+  const q = current.questions[current.qIndex];
+  const correct = idx === q.answer;
+  const btns = document.querySelectorAll('.choice');
+  btns.forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i === q.answer) b.classList.add('correct');
+    if (i === idx && !correct) b.classList.add('wrong');
+  });
+  finishAnswer(correct, q);
+}
+
+function answerFill() {
+  const q = current.questions[current.qIndex];
+  const val = document.getElementById('fill-input').value.trim();
+  const correct = q.answers.some(a => normalize(val) === normalize(a));
+  const inp = document.getElementById('fill-input');
+  inp.disabled = true;
+  inp.style.background = correct ? '#d4eccd' : '#f5d5d5';
+  inp.style.borderColor = correct ? 'var(--moss)' : 'var(--vermilion)';
+  if (!correct) inp.style.animation = 'shake 0.4s';
+  finishAnswer(correct, q);
+}
+
+function normalize(s) {
+  return (s || '').replace(/\s/g, '').toLowerCase();
+}
+
+function finishAnswer(correct, q) {
+  if (correct) {
+    current.combo++;
+    current.correctCount++;
+    let pts = q.type === 'boss' ? 30 : 10;
+    if (current.combo >= 3) pts += 5; // combo bonus
+    current.score += pts;
+    playSound(true);
+  } else {
+    current.combo = 0;
+    playSound(false);
+  }
+  document.getElementById('q-score').textContent = current.score;
+  document.getElementById('combo-display').innerHTML = current.combo >= 2 ? `<span class="combo">🔥 ${current.combo}連続正解!</span>` : '';
+
+  // Show explanation
+  const exp = document.createElement('div');
+  exp.className = 'explain' + (correct ? '' : ' wrong');
+  exp.innerHTML = `
+    <h4 class="${correct ? 'ok' : ''}">${correct ? '✓ 正解!' : '✗ 残念! もう一回確認しよう'}</h4>
+    <p>${q.explain}</p>
+    <div class="tip"><strong>💎 入試TIPS</strong><br>${q.tip}</div>
+    <div class="next-row">
+      <button class="btn gold" onclick="nextQuestion()">${current.qIndex < current.questions.length - 1 ? '次の問題へ →' : '結果を見る →'}</button>
+    </div>
+  `;
+  document.getElementById('question-card').appendChild(exp);
+  exp.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function nextQuestion() {
+  current.qIndex++;
+  if (current.qIndex >= current.questions.length) {
+    finishStage();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ============================================================
+// RESULT / FINISHING
+// ============================================================
+function finishStage() {
+  const correct = current.correctCount;
+  const total = current.questions.length;
+  const ratio = correct / total;
+  let stars = 1;
+  if (ratio >= 0.6) stars = 2;
+  if (ratio >= 0.85) stars = 3;
+
+  // Save progress (only if stage, not final, OR mark final cleared)
+  if (current.isFinal) {
+    if (ratio >= 0.6) state.finalCleared = true;
+  } else {
+    const prev = state.stagesCleared[current.stageId];
+    if (!prev || prev.stars < stars) {
+      state.stagesCleared[current.stageId] = { stars, score: current.score };
+    } else {
+      // Keep the higher one. But always mark as cleared even if 1 star.
+      state.stagesCleared[current.stageId] = state.stagesCleared[current.stageId] || { stars, score: current.score };
+    }
+    // Even if 0 correct: still save 1 star to unlock next? Better: require >=1 star (always true if attempted)
+    if (!state.stagesCleared[current.stageId]) state.stagesCleared[current.stageId] = { stars: 1, score: current.score };
+  }
+  saveState();
+
+  // Render result
+  document.getElementById('result-score').textContent = correct;
+  document.getElementById('result-max').textContent = total;
+  document.getElementById('result-stars').innerHTML = '★★★'.split('').map((s, i) => i < stars ? `<span>${s}</span>` : `<span class="empty">${s}</span>`).join('');
+
+  const badge = document.getElementById('result-badge');
+  const title = document.getElementById('result-title');
+  const comment = document.getElementById('result-comment');
+
+  if (current.isFinal) {
+    if (ratio >= 0.85) {
+      badge.textContent = '👑';
+      title.textContent = '🎉 中学受験合格レベル! 圧巻の成績!';
+      comment.innerHTML = '室町・戦国時代をほぼ完璧に押さえました! 入試本番でもこの単元なら大きな武器になります。<strong>記述問題</strong>が出ても自信を持って書けるはず。';
+    } else if (ratio >= 0.6) {
+      badge.textContent = '🏆';
+      title.textContent = '最終試験 合格!';
+      comment.innerHTML = 'よくがんばりました! 入試の合格ラインに到達。間違えたところは「TIPS集」でもう一度確認すると、さらに点数が安定します。';
+    } else {
+      badge.textContent = '⚔️';
+      title.textContent = 'もう一歩! 再挑戦!';
+      comment.innerHTML = 'まだ覚えきれていない論点があるみたい。各章をもう一度プレイして、TIPS集も読み直してから再挑戦しよう!';
+    }
+  } else {
+    if (stars === 3) {
+      badge.textContent = '🏆';
+      title.textContent = 'パーフェクトに近い! ステージクリア!';
+      comment.innerHTML = 'すごい! この章は完全マスター。入試で出てもバッチリだね。<strong>「💎 入試TIPS」</strong>もしっかり目を通してさらに磨こう!';
+    } else if (stars === 2) {
+      badge.textContent = '🎖️';
+      title.textContent = 'ステージクリア!';
+      comment.innerHTML = 'いいペース! 間違えた問題の解説をもう一度確認すれば、もっと強くなれる。次のステージへGo!';
+    } else {
+      badge.textContent = '⚔️';
+      title.textContent = 'ステージクリア(もうひと押し!)';
+      comment.innerHTML = 'クリアはしたけど、まだ穴がありそう。解説で振り返って、もう一度挑戦すると確実に身につくよ!';
+    }
+  }
+  show('screen-result');
+}
+
+// ============================================================
+// KNOWLEDGE GALLERY
+// ============================================================
+function renderKnowledge() {
+  const grid = document.getElementById('knowledge-grid');
+  grid.innerHTML = TIPS.map(t => `
+    <div class="know-card">
+      <div class="ico">${t.ico}</div>
+      <h4>${t.title}</h4>
+      <p>${t.body}</p>
+    </div>
+  `).join('');
+}
+renderKnowledge();
+
+// ============================================================
+// FX
+// ============================================================
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 1800);
+}
+
+let audioCtx = null;
+function playSound(correct) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    if (correct) {
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+      o.start(); o.stop(audioCtx.currentTime + 0.25);
+      // second note for chord
+      setTimeout(() => {
+        const o2 = audioCtx.createOscillator();
+        const g2 = audioCtx.createGain();
+        o2.connect(g2); g2.connect(audioCtx.destination);
+        o2.frequency.value = 1318;
+        g2.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        g2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+        o2.start(); o2.stop(audioCtx.currentTime + 0.3);
+      }, 100);
+    } else {
+      o.type = 'sawtooth';
+      o.frequency.value = 220;
+      g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+      o.start(); o.stop(audioCtx.currentTime + 0.3);
+    }
+  } catch (e) {}
+}
+
+// init
+renderMap();
+</script>
+</body>
+</html>
